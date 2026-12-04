@@ -272,12 +272,12 @@ ext {
 }
 
 // See example/build.gradle for the full implementation including:
-//   - resolveSymbolUploadExecutable()   - downloads the symbol-upload binary
-//   - uploadSymbolsForAbi(buildType, abi) - runs symbol-upload against
+//   - resolveBugSplatCli()                - downloads the BugSplat CLI (pinned version + SHA-256)
+//   - uploadSymbolsForAbi(buildType, abi) - runs `bugsplat symbols upload` against
 //     build/intermediates/merged_native_libs/<buildType>/merge<BuildType>NativeLibs/out/lib/<abi>/
 //   - Per-ABI tasks (uploadBugSplatSymbolsDebugArm64-v8a, etc.)
 //   - AllAbis task that chains the per-ABI tasks serially via mustRunAfter
-//     (parallel uploads aren't safe — the symbol-upload binary uses a shared temp dir)
+//     (one ABI at a time; the first task downloads the CLI)
 
 // Run symbol upload after assembleDebug
 tasks.whenTaskAdded { task ->
@@ -290,31 +290,35 @@ tasks.whenTaskAdded { task ->
 See [`example/build.gradle`](example/build.gradle) for the complete, working implementation. Key details:
 
 - **Intermediate path** — AGP 8.6+ places merged native libs at `merged_native_libs/<buildType>/merge<BuildType>NativeLibs/out/lib/<abi>/`. Older AGPs used a flat `merged_native_libs/<buildType>/out/lib/<abi>/` layout.
-- **Serial execution** — the `symbol-upload` binary uses a shared temp directory, so per-ABI uploads must be chained via `mustRunAfter` rather than running in parallel.
+- **Serial execution** — per-ABI uploads are chained via `mustRunAfter`, so one ABI uploads at a time and the first task downloads the CLI before the others need it.
 - **Missing ABIs** — when Android Studio runs on a single-ABI device (e.g. an arm64 emulator), only that ABI's libs get built. Per-ABI tasks for other ABIs will log a warning and skip cleanly.
 
 #### 3. Using the Command-Line Tool
 
-You can also use BugSplat's cross-platform tool, [symbol-upload](https://docs.bugsplat.com/education/faq/how-to-upload-symbol-files-with-symbol-upload) directly from the command line:
+You can also use the [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) directly from the command line:
 
 ```sh
-# Download the symbol-upload tool
-# macOS
-curl -sL -O "https://octomore.bugsplat.com/download/symbol-upload-macos" && chmod +x symbol-upload-macos
+# Download the BugSplat CLI
+# macOS (Apple Silicon; on Intel use x86_64-apple-darwin in both places)
+curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-aarch64-apple-darwin.tar.gz" | tar xz --strip-components 1 bugsplat-cli-aarch64-apple-darwin/bugsplat
 
 # Windows
-Invoke-WebRequest -Uri "https://app.bugsplat.com/download/symbol-upload-windows.exe" -OutFile "symbol-upload-windows.exe"
+Invoke-WebRequest -Uri "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-x86_64-pc-windows-msvc.zip" -OutFile "bugsplat-cli.zip"
+Expand-Archive bugsplat-cli.zip -DestinationPath bugsplat-cli
+# then run .\bugsplat-cli\bugsplat.exe in place of ./bugsplat below
 
-# Linux
-curl -sL -O  "https://app.bugsplat.com/download/symbol-upload-linux" && chmod +x symbol-upload-linux
+# Linux x64 (on arm64 use aarch64-unknown-linux-musl in both places)
+curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components 1 bugsplat-cli-x86_64-unknown-linux-musl/bugsplat
 
 # Upload symbols
-./symbol-upload-macos -b DATABASE -a APPLICATION -v VERSION -i CLIENT_ID -s CLIENT_SECRET -d NATIVE_LIBS_DIR -f "**/*.so" -m
+export BUGSPLAT_CLIENT_ID=CLIENT_ID
+export BUGSPLAT_CLIENT_SECRET=CLIENT_SECRET
+./bugsplat symbols upload -b DATABASE -a APPLICATION -v VERSION -d NATIVE_LIBS_DIR -f "**/*.so" -m
 ```
 
-The `-d` argument specifies the directory containing the native libraries, and the `-f` argument specifies a glob pattern to find all the symbol files. The `-m` flag enables multi-threading for faster uploads.
+The `-d` argument specifies the directory containing the native libraries, and the `-f` argument specifies a glob pattern to find all the symbol files. The `-m` flag generates a Breakpad `.sym` file from each `.so` and uploads that. Add `--dry-run` to list the files without uploading them.
 
-Please refer to our [documentation](https://docs.bugsplat.com/education/faq/how-to-upload-symbol-files-with-symbol-upload) to learn more about how to use `symbol-upload`.
+Please refer to the [BugSplat CLI README](https://github.com/BugSplat-Git/bugsplat-cli#readme) to learn more about `bugsplat symbols upload`.
 
 ### Native Library Deployment
 

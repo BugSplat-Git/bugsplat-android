@@ -114,13 +114,10 @@ This will:
 
 For each ABI, the process will:
 1. Find the .so files for that specific ABI and build type
-2. Download the platform-specific symbol-upload executable if it doesn't exist
+2. Download the BugSplat CLI if it doesn't exist
 3. Upload the debug symbols to your BugSplat database
 
-The symbol-upload executable will be downloaded automatically based on your operating system:
-- Windows: symbol-upload-windows.exe
-- macOS: symbol-upload-macos
-- Linux: symbol-upload-linux
+The [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) is downloaded automatically for your operating system and CPU into `.bugsplat-cli/<version>/` in the project root (`bugsplat.exe` on Windows, `bugsplat` on macOS and Linux). The download is checked against the SHA-256 pinned in `example/build.gradle`. Run `./gradlew :example:downloadBugSplatCli` to download it without uploading anything.
 
 ### Manual Symbol Upload
 
@@ -151,7 +148,7 @@ Or for a specific build type and ABI:
 Each task will:
 1. Check if API credentials are provided (exits early if missing)
 2. Find the native libraries directory for the specific build type and ABI
-3. Download the symbol-upload executable if needed
+3. Download the BugSplat CLI if needed
 4. Upload symbols to your BugSplat database
 
 ### Using the Symbol Upload API in Your Own App
@@ -251,8 +248,8 @@ If you're experiencing issues with native libraries not being loaded:
 If you're having issues with symbol upload:
 
 1. Make sure you've provided valid BugSplat API credentials (clientId and clientSecret)
-2. Check the Gradle output for any errors during the download of the symbol-upload executable
-3. Verify that the platform-specific symbol-upload executable has been downloaded to your project root directory
+2. Check the Gradle output for any errors during the download of the BugSplat CLI
+3. Verify that the BugSplat CLI has been downloaded to `.bugsplat-cli/<version>/` in your project root directory
 4. Make sure the executable has the proper permissions (should be automatically set)
 5. Check that you have the correct database name, application name, and version
 6. Verify that the native libraries directory exists and contains .so files for each ABI
