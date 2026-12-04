@@ -126,103 +126,94 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }
 
-// Task to download the symbol-upload executable if it doesn't exist
-task downloadSymbolUpload {
-    doLast {
-        def isWindows = System.getProperty("os.name").toLowerCase().contains("windows")
-        def isMac = System.getProperty("os.name").toLowerCase().contains("mac")
-        def isLinux = System.getProperty("os.name").toLowerCase().contains("linux")
-        
-        def downloadUrl
-        def executableName
-        def executableFile
-        
-        if (isWindows) {
-            downloadUrl = "https://app.bugsplat.com/download/symbol-upload-windows.exe"
-            executableName = "symbol-upload-windows.exe"
-            executableFile = file("${rootProject.projectDir}/${executableName}")
-        } else if (isMac) {
-            downloadUrl = "https://app.bugsplat.com/download/symbol-upload-macos"
-            executableName = "symbol-upload-macos"
-            executableFile = file("${rootProject.projectDir}/${executableName}")
-        } else if (isLinux) {
-            downloadUrl = "https://app.bugsplat.com/download/symbol-upload-linux"
-            executableName = "symbol-upload-linux"
-            executableFile = file("${rootProject.projectDir}/${executableName}")
-        } else {
-            throw new GradleException("Unsupported operating system for symbol-upload")
-        }
-        
-        // Check if the executable already exists
-        if (executableFile.exists()) {
-            logger.lifecycle("Symbol upload executable already exists at: ${executableFile.absolutePath}")
-            return
-        }
-        
-        // Download the executable
-        logger.lifecycle("Downloading symbol upload executable from: ${downloadUrl}")
-        
-        // Create a new URL and connection
-        def url = new URL(downloadUrl)
-        def connection = url.openConnection()
-        connection.setRequestProperty("User-Agent", "BugSplat-Android-Gradle-Plugin")
-        
-        // Download the file
-        executableFile.withOutputStream { outputStream ->
-            connection.inputStream.with { inputStream ->
-                outputStream << inputStream
-            }
-        }
-        
-        // Make the file executable (not needed for Windows)
-        if (!isWindows) {
-            executableFile.setExecutable(true)
-            logger.lifecycle("Made ${executableFile.absolutePath} executable")
-        }
-        
-        logger.lifecycle("Downloaded symbol upload executable to: ${executableFile.absolutePath}")
-    }
-}
+// BugSplat CLI (https://github.com/BugSplat-Git/bugsplat-cli), pinned to one release. Each
+// archive's SHA-256 is checked before the CLI is extracted; update the version and all five
+// hashes together (each release lists them in the .sha256 file beside the archive).
+def bugsplatCliVersion = "v0.2.0"
+def bugsplatCliSha256 = [
+    "x86_64-pc-windows-msvc"    : "REPLACE_WITH_V0.2.0_SHA256",
+    "aarch64-apple-darwin"      : "REPLACE_WITH_V0.2.0_SHA256",
+    "x86_64-apple-darwin"       : "REPLACE_WITH_V0.2.0_SHA256",
+    "aarch64-unknown-linux-musl": "REPLACE_WITH_V0.2.0_SHA256",
+    "x86_64-unknown-linux-musl" : "REPLACE_WITH_V0.2.0_SHA256",
+]
 
-// Resolve the symbol-upload executable for the current OS, downloading it if needed.
-// Returns the File, or null if download fails / OS unsupported.
-def resolveSymbolUploadExecutable = {
+// Resolve the BugSplat CLI for the current OS and CPU, downloading it into
+// <root>/.bugsplat-cli/<version>/ if needed. Returns the executable File, or null if the
+// OS is unsupported or the download fails. A checksum mismatch fails the build.
+def resolveBugSplatCli = {
     def osName = System.getProperty("os.name").toLowerCase()
-    def executableName
-    def downloadUrl
+    def arm64 = System.getProperty("os.arch").toLowerCase() in ["aarch64", "arm64"]
+    def target
+    def archiveExtension = "tar.gz"
+    def executableName = "bugsplat"
     if (osName.contains("windows")) {
-        executableName = "symbol-upload-windows.exe"
-        downloadUrl = "https://app.bugsplat.com/download/symbol-upload-windows.exe"
+        // No Windows arm64 build: the x64 CLI runs under emulation there.
+        target = "x86_64-pc-windows-msvc"
+        archiveExtension = "zip"
+        executableName = "bugsplat.exe"
     } else if (osName.contains("mac")) {
-        executableName = "symbol-upload-macos"
-        downloadUrl = "https://app.bugsplat.com/download/symbol-upload-macos"
+        target = arm64 ? "aarch64-apple-darwin" : "x86_64-apple-darwin"
     } else if (osName.contains("linux")) {
-        executableName = "symbol-upload-linux"
-        downloadUrl = "https://app.bugsplat.com/download/symbol-upload-linux"
+        target = arm64 ? "aarch64-unknown-linux-musl" : "x86_64-unknown-linux-musl"
     } else {
-        logger.error("Unsupported operating system for symbol-upload: ${osName}")
+        logger.error("Unsupported operating system for the BugSplat CLI: ${osName}")
         return null
     }
 
-    def executableFile = file("${rootProject.projectDir}/${executableName}")
-    if (!executableFile.exists()) {
-        logger.lifecycle("Downloading symbol-upload executable from: ${downloadUrl}")
-        try {
-            def connection = new URL(downloadUrl).openConnection()
-            connection.setRequestProperty("User-Agent", "BugSplat-Android-Gradle-Plugin")
-            executableFile.withOutputStream { outStream ->
-                connection.inputStream.with { inStream -> outStream << inStream }
-            }
-            if (!osName.contains("windows")) {
-                executableFile.setExecutable(true)
-            }
-            logger.lifecycle("Downloaded symbol-upload executable to: ${executableFile.absolutePath}")
-        } catch (Exception e) {
-            logger.error("Failed to download symbol-upload executable: ${e.message}")
-            return null
-        }
+    def installDir = file("${rootProject.projectDir}/.bugsplat-cli/${bugsplatCliVersion}")
+    def executableFile = new File(installDir, executableName)
+    if (executableFile.exists()) {
+        return executableFile
     }
+
+    def archiveName = "bugsplat-cli-${target}.${archiveExtension}"
+    def downloadUrl = "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/${bugsplatCliVersion}/${archiveName}"
+    def archiveFile = new File(installDir, archiveName)
+    installDir.mkdirs()
+    logger.lifecycle("Downloading the BugSplat CLI from: ${downloadUrl}")
+    try {
+        def connection = new URL(downloadUrl).openConnection()
+        connection.setRequestProperty("User-Agent", "BugSplat-Android-Gradle-Plugin")
+        archiveFile.withOutputStream { outStream ->
+            connection.inputStream.with { inStream -> outStream << inStream }
+        }
+    } catch (Exception e) {
+        logger.error("Failed to download the BugSplat CLI: ${e.message}")
+        archiveFile.delete()
+        return null
+    }
+
+    def expected = bugsplatCliSha256[target]
+    def actual = java.security.MessageDigest.getInstance("SHA-256").digest(archiveFile.bytes).encodeHex().toString()
+    if (!actual.equalsIgnoreCase(expected)) {
+        archiveFile.delete()
+        throw new GradleException("SHA-256 mismatch for ${archiveName}: expected ${expected}, got ${actual}")
+    }
+
+    // The zip holds bugsplat.exe at its root; each tar.gz holds bugsplat-cli-<target>/bugsplat.
+    copy {
+        from(archiveExtension == "zip" ? zipTree(archiveFile) : tarTree(resources.gzip(archiveFile)))
+        include "**/${executableName}"
+        eachFile { it.path = it.name }
+        includeEmptyDirs = false
+        into installDir
+    }
+    archiveFile.delete()
+    if (!executableFile.exists()) {
+        logger.error("${archiveName} did not contain ${executableName}")
+        return null
+    }
+    executableFile.setExecutable(true)
+    logger.lifecycle("Installed the BugSplat CLI at: ${executableFile.absolutePath}")
     return executableFile
+}
+
+// Download the BugSplat CLI without uploading anything.
+tasks.register("downloadBugSplatCli") {
+    doLast {
+        resolveBugSplatCli()
+    }
 }
 
 // Upload symbols for a single buildType + abi. Runs synchronously.
@@ -244,29 +235,30 @@ def uploadSymbolsForAbi = { String buildType, String abi ->
         return
     }
 
-    def executable = resolveSymbolUploadExecutable()
+    def executable = resolveBugSplatCli()
     if (executable == null) {
         return
     }
 
     logger.lifecycle("Uploading symbols for ${buildType}/${abi} from ${nativeLibsDir}")
+    // -m generates a Breakpad .sym file from each .so and uploads that. Credentials go in the
+    // environment rather than on the command line.
     def command = [
         executable.absolutePath,
+        "symbols", "upload",
         "-b", project.ext.bugsplatDatabase,
         "-a", project.ext.bugsplatAppName,
         "-v", project.ext.bugsplatAppVersion,
         "-d", nativeLibsDir.absolutePath,
         "-f", "*.so",
-        "-m",
-        "-i", project.ext.bugsplatClientId,
-        "-s", project.ext.bugsplatClientSecret
+        "-m"
     ]
 
-    def process = command.execute()
-    process.consumeProcessOutput(
-        { line -> logger.lifecycle("symbol-upload: ${line}") } as Appendable,
-        { line -> logger.error("symbol-upload error: ${line}") } as Appendable
-    )
+    def processBuilder = new ProcessBuilder(command).redirectErrorStream(true)
+    processBuilder.environment().put("BUGSPLAT_CLIENT_ID", project.ext.bugsplatClientId)
+    processBuilder.environment().put("BUGSPLAT_CLIENT_SECRET", project.ext.bugsplatClientSecret)
+    def process = processBuilder.start()
+    process.inputStream.eachLine { line -> logger.lifecycle("bugsplat: ${line}") }
     process.waitFor()
 
     if (process.exitValue() == 0) {
@@ -281,8 +273,8 @@ def buildTypes = ['debug', 'release']
 def abiFilters = android.defaultConfig.ndk.abiFilters
 
 // Register per-ABI upload tasks. Each task has its own body (no shared task)
-// so AllAbis can serialize them via mustRunAfter — the symbol-upload binary
-// uses a shared temp dir, so parallel invocations are not safe.
+// so AllAbis can serialize them via mustRunAfter: one ABI uploads at a time and the
+// first one downloads the CLI before the others need it.
 buildTypes.each { buildType ->
     def perAbiTasks = abiFilters.collect { abi ->
         tasks.register("uploadBugSplatSymbols${buildType.capitalize()}${abi.capitalize()}") {
