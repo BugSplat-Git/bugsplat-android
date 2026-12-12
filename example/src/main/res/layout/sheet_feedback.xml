@@ -84,7 +84,7 @@
                     android:text="@string/feedback_category_other" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <!-- Title (required) -->
+            <!-- Group (required) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/feedback_label_title"
+                    android:text="@string/feedback_label_group"
                     style="@style/DemoText.FieldLabel" />
 
                 <TextView
@@ -108,7 +108,7 @@
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/feedbackTitleLayout"
+                android:id="@+id/feedbackGroupLayout"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -117,10 +117,10 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/feedbackTitle"
+                    android:id="@+id/feedbackGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/feedback_hint_title"
+                    android:hint="@string/feedback_hint_group"
                     android:inputType="textCapSentences"
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>

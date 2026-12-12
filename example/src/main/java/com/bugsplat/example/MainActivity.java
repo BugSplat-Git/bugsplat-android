@@ -169,9 +169,9 @@ public class MainActivity extends AppCompatActivity
 
     /** Callback from {@link FeedbackSheetFragment} once feedback uploads successfully. */
     @Override
-    public void onFeedbackSent(String title) {
+    public void onFeedbackSent(String group) {
         ActivityLog.record(this, ActivityLog.TYPE_FEEDBACK,
-                getString(R.string.activity_feedback_detail_format, title));
+                getString(R.string.activity_feedback_detail_format, group));
         renderRecentActivity();
     }
 

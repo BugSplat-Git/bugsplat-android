@@ -54,7 +54,7 @@ public class FeedbackClientTest {
     }
 
     @Test
-    public void feedbackBodyIsJson_withTitleAndDescription() throws Exception {
+    public void feedbackBodyIsJson_withGroupAsTitleAndDescription() throws Exception {
         enqueueSuccessfulUpload();
 
         FeedbackClient client = createClient();
@@ -88,7 +88,7 @@ public class FeedbackClientTest {
     }
 
     @Test
-    public void feedbackBody_handlesNullTitleAsEmptyString() throws Exception {
+    public void feedbackBody_handlesNullGroupAsEmptyString() throws Exception {
         enqueueSuccessfulUpload();
 
         FeedbackClient client = createClient();
@@ -123,7 +123,7 @@ public class FeedbackClientTest {
         enqueueSuccessfulUpload();
 
         FeedbackClient client = createClient();
-        client.postFeedback("Title", "some desc", "alice", "alice@test.com", "key123");
+        client.postFeedback("Bug", "some desc", "alice", "alice@test.com", "key123");
 
         server.takeRequest();
         server.takeRequest();
@@ -146,7 +146,7 @@ public class FeedbackClientTest {
         attributes.put("tier", "premium");
 
         FeedbackClient client = createClient();
-        client.postFeedback("Title", null, null, null, null, null, attributes);
+        client.postFeedback("Bug", null, null, null, null, null, attributes);
 
         server.takeRequest();
         server.takeRequest();
@@ -164,7 +164,7 @@ public class FeedbackClientTest {
         enqueueSuccessfulUpload();
 
         FeedbackClient client = createClient();
-        client.postFeedback("Title", null, null, null, null);
+        client.postFeedback("Bug", null, null, null, null);
 
         server.takeRequest();
         server.takeRequest();
