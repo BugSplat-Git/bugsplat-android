@@ -300,15 +300,15 @@ You can also use the [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli
 ```sh
 # Download the BugSplat CLI
 # macOS (Apple Silicon; on Intel use x86_64-apple-darwin in both places)
-curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-aarch64-apple-darwin.tar.gz" | tar xz --strip-components 1 bugsplat-cli-aarch64-apple-darwin/bugsplat
+curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/bugsplat-cli-aarch64-apple-darwin.tar.gz" | tar xz --strip-components 1 bugsplat-cli-aarch64-apple-darwin/bugsplat
 
 # Windows
-Invoke-WebRequest -Uri "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-x86_64-pc-windows-msvc.zip" -OutFile "bugsplat-cli.zip"
+Invoke-WebRequest -Uri "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/bugsplat-cli-x86_64-pc-windows-msvc.zip" -OutFile "bugsplat-cli.zip"
 Expand-Archive bugsplat-cli.zip -DestinationPath bugsplat-cli
 # then run .\bugsplat-cli\bugsplat.exe in place of ./bugsplat below
 
 # Linux x64 (on arm64 use aarch64-unknown-linux-musl in both places)
-curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.2.0/bugsplat-cli-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components 1 bugsplat-cli-x86_64-unknown-linux-musl/bugsplat
+curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/bugsplat-cli-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components 1 bugsplat-cli-x86_64-unknown-linux-musl/bugsplat
 
 # Upload symbols
 export BUGSPLAT_CLIENT_ID=CLIENT_ID
