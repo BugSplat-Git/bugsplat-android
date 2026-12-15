@@ -305,12 +305,15 @@ curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/
 # Windows
 Invoke-WebRequest -Uri "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/bugsplat-cli-x86_64-pc-windows-msvc.zip" -OutFile "bugsplat-cli.zip"
 Expand-Archive bugsplat-cli.zip -DestinationPath bugsplat-cli
-# then run .\bugsplat-cli\bugsplat.exe in place of ./bugsplat below
+# then upload in PowerShell with:
+#   $env:BUGSPLAT_CLIENT_ID = "CLIENT_ID"
+#   $env:BUGSPLAT_CLIENT_SECRET = "CLIENT_SECRET"
+#   .\bugsplat-cli\bugsplat.exe symbols upload -b DATABASE -a APPLICATION -v VERSION -d NATIVE_LIBS_DIR -f "**/*.so" -m
 
 # Linux x64 (on arm64 use aarch64-unknown-linux-musl in both places)
 curl -sL "https://github.com/BugSplat-Git/bugsplat-cli/releases/download/v0.4.0/bugsplat-cli-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components 1 bugsplat-cli-x86_64-unknown-linux-musl/bugsplat
 
-# Upload symbols
+# Upload symbols (macOS and Linux)
 export BUGSPLAT_CLIENT_ID=CLIENT_ID
 export BUGSPLAT_CLIENT_SECRET=CLIENT_SECRET
 ./bugsplat symbols upload -b DATABASE -a APPLICATION -v VERSION -d NATIVE_LIBS_DIR -f "**/*.so" -m

@@ -139,7 +139,7 @@ def bugsplatCliSha256 = [
 ]
 
 // Resolve the BugSplat CLI for the current OS and CPU, downloading it into
-// <root>/.bugsplat-cli/<version>/ if needed. Returns the executable File, or null if the
+// <root>/.bugsplat-cli/<version>/<target>/ if needed. Returns the executable File, or null if the
 // OS is unsupported or the download fails. A checksum mismatch fails the build.
 def resolveBugSplatCli = {
     def osName = System.getProperty("os.name").toLowerCase()
@@ -161,7 +161,8 @@ def resolveBugSplatCli = {
         return null
     }
 
-    def installDir = file("${rootProject.projectDir}/.bugsplat-cli/${bugsplatCliVersion}")
+    // Per target, so a checkout shared between hosts never reuses another platform's binary.
+    def installDir = file("${rootProject.projectDir}/.bugsplat-cli/${bugsplatCliVersion}/${target}")
     def executableFile = new File(installDir, executableName)
     if (executableFile.exists()) {
         return executableFile
@@ -212,7 +213,9 @@ def resolveBugSplatCli = {
 // Download the BugSplat CLI without uploading anything.
 tasks.register("downloadBugSplatCli") {
     doLast {
-        resolveBugSplatCli()
+        if (resolveBugSplatCli() == null) {
+            throw new GradleException("Could not install the BugSplat CLI; see the errors above.")
+        }
     }
 }
 

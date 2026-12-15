@@ -117,7 +117,7 @@ For each ABI, the process will:
 2. Download the BugSplat CLI if it doesn't exist
 3. Upload the debug symbols to your BugSplat database
 
-The [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) is downloaded automatically for your operating system and CPU into `.bugsplat-cli/<version>/` in the project root (`bugsplat.exe` on Windows, `bugsplat` on macOS and Linux). The download is checked against the SHA-256 pinned in `example/build.gradle`. Run `./gradlew :example:downloadBugSplatCli` to download it without uploading anything.
+The [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) is downloaded automatically for your operating system and CPU into `.bugsplat-cli/<version>/<target>/` in the project root (`bugsplat.exe` on Windows, `bugsplat` on macOS and Linux). The download is checked against the SHA-256 pinned in `example/build.gradle`. Run `./gradlew :example:downloadBugSplatCli` to download it without uploading anything.
 
 ### Manual Symbol Upload
 
@@ -249,7 +249,7 @@ If you're having issues with symbol upload:
 
 1. Make sure you've provided valid BugSplat API credentials (clientId and clientSecret)
 2. Check the Gradle output for any errors during the download of the BugSplat CLI
-3. Verify that the BugSplat CLI has been downloaded to `.bugsplat-cli/<version>/` in your project root directory
+3. Verify that the BugSplat CLI has been downloaded to `.bugsplat-cli/<version>/<target>/` in your project root directory
 4. Make sure the executable has the proper permissions (should be automatically set)
 5. Check that you have the correct database name, application name, and version
 6. Verify that the native libraries directory exists and contains .so files for each ABI
