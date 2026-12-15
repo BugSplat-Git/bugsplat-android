@@ -54,7 +54,7 @@ public class FeedbackClientTest {
     }
 
     @Test
-    public void feedbackBodyIsJson_withGroupAsTitleAndDescription() throws Exception {
+    public void feedbackBodyIsJson_withGroupAndDescription() throws Exception {
         enqueueSuccessfulUpload();
 
         FeedbackClient client = createClient();
@@ -67,7 +67,7 @@ public class FeedbackClientTest {
 
         String json = extractZipContent(putRequest.getBody().readByteArray(), "feedback.json");
         JSONObject parsed = new JSONObject(json);
-        assertEquals("Bug Report", parsed.getString("title"));
+        assertEquals("Bug Report", parsed.getString("group"));
         assertEquals("App crashed on login", parsed.getString("description"));
     }
 
@@ -83,7 +83,7 @@ public class FeedbackClientTest {
 
         String json = extractZipContent(putRequest.getBody().readByteArray(), "feedback.json");
         JSONObject parsed = new JSONObject(json);
-        assertEquals("Bug Report", parsed.getString("title"));
+        assertEquals("Bug Report", parsed.getString("group"));
         assertFalse("should not include description when null", parsed.has("description"));
     }
 
@@ -99,7 +99,7 @@ public class FeedbackClientTest {
 
         String json = extractZipContent(putRequest.getBody().readByteArray(), "feedback.json");
         JSONObject parsed = new JSONObject(json);
-        assertEquals("", parsed.getString("title"));
+        assertEquals("", parsed.getString("group"));
     }
 
     @Test
@@ -248,10 +248,10 @@ public class FeedbackClientTest {
         String attachmentContent = extractZipContent(zipData, tempFile.getName());
         assertEquals("attachment content", attachmentContent);
 
-        // feedback.json should still be valid JSON with just title/description
+        // feedback.json should still be valid JSON with just group/description
         String json = extractZipContent(zipData, "feedback.json");
         JSONObject parsed = new JSONObject(json);
-        assertEquals("Bug", parsed.getString("title"));
+        assertEquals("Bug", parsed.getString("group"));
 
         tempFile.delete();
     }

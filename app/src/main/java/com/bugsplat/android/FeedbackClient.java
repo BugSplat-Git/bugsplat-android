@@ -15,7 +15,7 @@ import java.util.Map;
  * Posts User Feedback reports to BugSplat via the 3-part presigned-URL flow.
  *
  * The feedback body is a JSON document ({@code feedback.json}) containing
- * the group as {@code title} and (optionally) {@code description}. Metadata like
+ * the {@code group} and (optionally) {@code description}. Metadata like
  * {@code user}, {@code email}, and {@code appKey} are attached on the
  * {@code commitS3CrashUpload} request — not baked into the JSON body.
  *
@@ -63,11 +63,11 @@ class FeedbackClient {
                                           String appKey, List<File> attachments,
                                           Map<String, String> attributes) {
         try {
-            // feedback.json — per the User Feedback API, only title (required)
+            // feedback.json — per the User Feedback API, only group (required)
             // and description (optional) live in the JSON; the rest are
-            // commit-request fields below. The server reads the group from "title".
+            // commit-request fields below.
             JSONObject json = new JSONObject();
-            json.put("title", group != null ? group : "");
+            json.put("group", group != null ? group : "");
             if (description != null && !description.isEmpty()) {
                 json.put("description", description);
             }
