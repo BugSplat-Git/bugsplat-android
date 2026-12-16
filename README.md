@@ -508,7 +508,9 @@ BugSplat supports collecting non-crashing user feedback such as bug reports and 
 
 ### Posting Feedback
 
-Use `BugSplat.postFeedback` to submit feedback asynchronously, or `BugSplat.postFeedbackBlocking` for synchronous submission. The `database`, `application`, and `version` values are typically loaded from `BuildConfig` (see [Loading config from local.properties](#loading-config-from-localproperties-recommended)):
+Use `BugSplat.postFeedback` to submit feedback asynchronously, or `BugSplat.postFeedbackBlocking` for synchronous submission. The `database`, `application`, and `version` values are typically loaded from `BuildConfig` (see [Loading config from local.properties](#loading-config-from-localproperties-recommended)).
+
+The `group` is the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, `Idea` or `UX (Menus)`. Put the specifics of one report in the description:
 
 ```java
 // Async (returns immediately, runs on background thread)
@@ -516,11 +518,11 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken",     // title (required)
-    "Nothing happens on tap",  // description
-    "Jane",                    // user
-    "jane@example.com",        // email
-    null                       // appKey
+    "Bug",                                  // group (required)
+    "The login button does nothing on tap", // description
+    "Jane",                                 // user
+    "jane@example.com",                     // email
+    null                                    // appKey
 );
 
 // Blocking (returns true on success)
@@ -528,7 +530,7 @@ boolean success = BugSplat.postFeedbackBlocking(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null
 );
 ```
@@ -546,7 +548,7 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null,
     attachments
 );
@@ -565,7 +567,7 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null,
     null,        // attachments
     attributes
@@ -574,7 +576,7 @@ BugSplat.postFeedback(
 
 ### Example Feedback Dialog
 
-The example app includes a simple feedback dialog using Android's `AlertDialog`. See [`MainActivity.java`](example/src/main/java/com/bugsplat/example/MainActivity.java) for the implementation. The dialog collects a subject and optional description, then posts feedback using `BugSplat.postFeedbackBlocking` on a background thread.
+The example app includes a feedback sheet. See [`FeedbackSheetFragment.java`](example/src/main/java/com/bugsplat/example/FeedbackSheetFragment.java) for the implementation. The sheet collects a group and an optional description, then posts feedback using `BugSplat.postFeedbackBlockingWithResult` on a background thread.
 
 ## Sample Applications 🧑‍🏫
 

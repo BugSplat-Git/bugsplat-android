@@ -429,16 +429,17 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
      * @param appKey The application key for authentication
      */
     public static void postFeedback(String database, String application, String version,
-                                    String title, String description, String user, String email,
+                                    String group, String description, String user, String email,
                                     String appKey) {
-        postFeedback(database, application, version, title, description, user, email, appKey, null);
+        postFeedback(database, application, version, group, description, user, email, appKey, null);
     }
 
     /**
@@ -448,7 +449,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -456,9 +458,9 @@ public class BugSplat {
      * @param attachments List of files to attach to the feedback report, or null for none
      */
     public static void postFeedback(String database, String application, String version,
-                                    String title, String description, String user, String email,
+                                    String group, String description, String user, String email,
                                     String appKey, List<File> attachments) {
-        postFeedback(database, application, version, title, description, user, email, appKey, attachments, null);
+        postFeedback(database, application, version, group, description, user, email, appKey, attachments, null);
     }
 
     /**
@@ -468,7 +470,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -477,12 +480,12 @@ public class BugSplat {
      * @param attributes Custom key/value attributes to associate with the feedback, or null for none
      */
     public static void postFeedback(String database, String application, String version,
-                                    String title, String description, String user, String email,
+                                    String group, String description, String user, String email,
                                     String appKey, List<File> attachments,
                                     Map<String, String> attributes) {
         new Thread(() -> {
             FeedbackClient client = new FeedbackClient(database, application, version);
-            client.postFeedback(title, description, user, email, appKey, attachments, attributes);
+            client.postFeedback(group, description, user, email, appKey, attachments, attributes);
         }).start();
     }
 
@@ -493,7 +496,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -501,9 +505,9 @@ public class BugSplat {
      * @return true if feedback was posted successfully
      */
     public static boolean postFeedbackBlocking(String database, String application, String version,
-                                               String title, String description, String user, String email,
+                                               String group, String description, String user, String email,
                                                String appKey) {
-        return postFeedbackBlocking(database, application, version, title, description, user, email, appKey, null);
+        return postFeedbackBlocking(database, application, version, group, description, user, email, appKey, null);
     }
 
     /**
@@ -513,7 +517,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -522,9 +527,9 @@ public class BugSplat {
      * @return true if feedback was posted successfully
      */
     public static boolean postFeedbackBlocking(String database, String application, String version,
-                                               String title, String description, String user, String email,
+                                               String group, String description, String user, String email,
                                                String appKey, List<File> attachments) {
-        return postFeedbackBlocking(database, application, version, title, description, user, email, appKey, attachments, null);
+        return postFeedbackBlocking(database, application, version, group, description, user, email, appKey, attachments, null);
     }
 
     /**
@@ -534,7 +539,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -544,10 +550,10 @@ public class BugSplat {
      * @return true if feedback was posted successfully
      */
     public static boolean postFeedbackBlocking(String database, String application, String version,
-                                               String title, String description, String user, String email,
+                                               String group, String description, String user, String email,
                                                String appKey, List<File> attachments,
                                                Map<String, String> attributes) {
-        return postFeedbackBlockingWithResult(database, application, version, title, description,
+        return postFeedbackBlockingWithResult(database, application, version, group, description,
                 user, email, appKey, attachments, attributes).isSuccess();
     }
 
@@ -558,7 +564,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -567,9 +574,9 @@ public class BugSplat {
      *         the report's {@code crashId} and {@code infoUrl}
      */
     public static FeedbackResult postFeedbackBlockingWithResult(String database, String application, String version,
-                                                                String title, String description, String user, String email,
+                                                                String group, String description, String user, String email,
                                                                 String appKey) {
-        return postFeedbackBlockingWithResult(database, application, version, title, description,
+        return postFeedbackBlockingWithResult(database, application, version, group, description,
                 user, email, appKey, null);
     }
 
@@ -580,7 +587,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -590,9 +598,9 @@ public class BugSplat {
      *         the report's {@code crashId} and {@code infoUrl}
      */
     public static FeedbackResult postFeedbackBlockingWithResult(String database, String application, String version,
-                                                                String title, String description, String user, String email,
+                                                                String group, String description, String user, String email,
                                                                 String appKey, List<File> attachments) {
-        return postFeedbackBlockingWithResult(database, application, version, title, description,
+        return postFeedbackBlockingWithResult(database, application, version, group, description,
                 user, email, appKey, attachments, null);
     }
 
@@ -603,7 +611,8 @@ public class BugSplat {
      * @param database The BugSplat database name
      * @param application The application name
      * @param version The application version
-     * @param title The feedback title (becomes the stack key for grouping)
+     * @param group The category to file the feedback under, such as "Bug", "Friction" or
+     *              "UX (Menus)". Put the specifics of one report in the description.
      * @param description Additional feedback context
      * @param user The user's name or id
      * @param email The user's email
@@ -615,10 +624,10 @@ public class BugSplat {
      *         be null even on success if the server omits them.
      */
     public static FeedbackResult postFeedbackBlockingWithResult(String database, String application, String version,
-                                                                String title, String description, String user, String email,
+                                                                String group, String description, String user, String email,
                                                                 String appKey, List<File> attachments,
                                                                 Map<String, String> attributes) {
         FeedbackClient client = new FeedbackClient(database, application, version);
-        return client.postFeedbackWithResult(title, description, user, email, appKey, attachments, attributes);
+        return client.postFeedbackWithResult(group, description, user, email, appKey, attachments, attributes);
     }
 } 

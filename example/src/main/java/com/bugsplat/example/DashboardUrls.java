@@ -22,8 +22,8 @@ final class DashboardUrls {
      * {@code .../v2/crash?database=demo&id=7733}.
      *
      * <p>This is preferred over the SDK's {@code infoUrl} for feedback: feedback
-     * reports group by their (unique) title, so {@code infoUrl} resolves to a
-     * generic page rather than the individual report.</p>
+     * reports with the same group share a crash group, so {@code infoUrl} resolves
+     * to a generic page rather than the individual report.</p>
      *
      * <p>Falls back to the database dashboard when the id is unavailable.</p>
      */

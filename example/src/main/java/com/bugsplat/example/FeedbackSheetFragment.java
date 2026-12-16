@@ -48,7 +48,7 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
 
     /** Lets the host activity log the event and refresh its recent-activity list. */
     interface FeedbackListener {
-        void onFeedbackSent(String title);
+        void onFeedbackSent(String group);
     }
 
     private FeedbackListener listener;
@@ -59,8 +59,8 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
     private View formGroup;
     private View thanksGroup;
     private MaterialButtonToggleGroup categoryGroup;
-    private TextInputLayout titleLayout;
-    private TextInputEditText titleInput;
+    private TextInputLayout feedbackGroupLayout;
+    private TextInputEditText feedbackGroupInput;
     private TextInputEditText descriptionInput;
     private TextInputEditText nameInput;
     private TextInputEditText emailInput;
@@ -109,8 +109,8 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
         formGroup = view.findViewById(R.id.feedbackFormGroup);
         thanksGroup = view.findViewById(R.id.feedbackThanksGroup);
         categoryGroup = view.findViewById(R.id.categoryToggleGroup);
-        titleLayout = view.findViewById(R.id.feedbackTitleLayout);
-        titleInput = view.findViewById(R.id.feedbackTitle);
+        feedbackGroupLayout = view.findViewById(R.id.feedbackGroupLayout);
+        feedbackGroupInput = view.findViewById(R.id.feedbackGroup);
         descriptionInput = view.findViewById(R.id.feedbackDescription);
         nameInput = view.findViewById(R.id.feedbackName);
         emailInput = view.findViewById(R.id.feedbackEmail);
@@ -135,15 +135,15 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
         ((TextView) view.findViewById(R.id.feedbackPoweredBy))
                 .setMovementMethod(LinkMovementMethod.getInstance());
 
-        // Clear the required-Title error as soon as the user starts typing.
-        titleInput.addTextChangedListener(new TextWatcher() {
+        // Clear the required-Group error as soon as the user starts typing.
+        feedbackGroupInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (titleLayout.getError() != null) {
-                    titleLayout.setError(null);
+                if (feedbackGroupLayout.getError() != null) {
+                    feedbackGroupLayout.setError(null);
                 }
             }
 
@@ -208,12 +208,12 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
     // ---- Submit ----
 
     private void submitFeedback() {
-        final String title = textOf(titleInput);
-        if (title.isEmpty()) {
-            titleLayout.setError(getString(R.string.feedback_title_required));
+        final String group = textOf(feedbackGroupInput);
+        if (group.isEmpty()) {
+            feedbackGroupLayout.setError(getString(R.string.feedback_group_required));
             return;
         }
-        titleLayout.setError(null);
+        feedbackGroupLayout.setError(null);
 
         final String description = textOf(descriptionInput);
         final String name = textOf(nameInput);
@@ -245,7 +245,7 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
                     BuildConfig.BUGSPLAT_DATABASE,
                     BuildConfig.BUGSPLAT_APP_NAME,
                     BuildConfig.BUGSPLAT_APP_VERSION,
-                    title,
+                    group,
                     description,
                     name.isEmpty() ? null : name,
                     email.isEmpty() ? null : email,
@@ -253,16 +253,16 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
                     attachments.isEmpty() ? null : attachments,
                     attributes);
 
-            runOnUi(() -> onSubmitFinished(r, title));
+            runOnUi(() -> onSubmitFinished(r, group));
         }).start();
     }
 
-    private void onSubmitFinished(FeedbackResult r, String title) {
+    private void onSubmitFinished(FeedbackResult r, String group) {
         if (r.isSuccess()) {
             result = r;
             showThanks(r);
             if (listener != null) {
-                listener.onFeedbackSent(title);
+                listener.onFeedbackSent(group);
             }
         } else {
             setFormEnabled(true);
@@ -320,7 +320,7 @@ public class FeedbackSheetFragment extends BottomSheetDialogFragment {
 
     private void setFormEnabled(boolean enabled) {
         submitButton.setEnabled(enabled);
-        titleInput.setEnabled(enabled);
+        feedbackGroupInput.setEnabled(enabled);
         descriptionInput.setEnabled(enabled);
         nameInput.setEnabled(enabled);
         emailInput.setEnabled(enabled);

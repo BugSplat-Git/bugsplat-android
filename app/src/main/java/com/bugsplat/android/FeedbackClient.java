@@ -15,7 +15,7 @@ import java.util.Map;
  * Posts User Feedback reports to BugSplat via the 3-part presigned-URL flow.
  *
  * The feedback body is a JSON document ({@code feedback.json}) containing
- * {@code title} and (optionally) {@code description}. Metadata like
+ * the {@code group} and (optionally) {@code description}. Metadata like
  * {@code user}, {@code email}, and {@code appKey} are attached on the
  * {@code commitS3CrashUpload} request — not baked into the JSON body.
  *
@@ -38,18 +38,18 @@ class FeedbackClient {
         this.uploader = uploader;
     }
 
-    boolean postFeedback(String title, String description, String user, String email, String appKey) {
-        return postFeedback(title, description, user, email, appKey, null, null);
+    boolean postFeedback(String group, String description, String user, String email, String appKey) {
+        return postFeedback(group, description, user, email, appKey, null, null);
     }
 
-    boolean postFeedback(String title, String description, String user, String email, String appKey,
+    boolean postFeedback(String group, String description, String user, String email, String appKey,
                          List<File> attachments) {
-        return postFeedback(title, description, user, email, appKey, attachments, null);
+        return postFeedback(group, description, user, email, appKey, attachments, null);
     }
 
-    boolean postFeedback(String title, String description, String user, String email, String appKey,
+    boolean postFeedback(String group, String description, String user, String email, String appKey,
                          List<File> attachments, Map<String, String> attributes) {
-        return postFeedbackWithResult(title, description, user, email, appKey, attachments, attributes)
+        return postFeedbackWithResult(group, description, user, email, appKey, attachments, attributes)
                 .isSuccess();
     }
 
@@ -59,15 +59,15 @@ class FeedbackClient {
      * {@link #postFeedback(String, String, String, String, String, List, Map)}
      * but surfaces {@code crashId}/{@code infoUrl} instead of a bare boolean.
      */
-    FeedbackResult postFeedbackWithResult(String title, String description, String user, String email,
+    FeedbackResult postFeedbackWithResult(String group, String description, String user, String email,
                                           String appKey, List<File> attachments,
                                           Map<String, String> attributes) {
         try {
-            // feedback.json — per the User Feedback API, only title (required)
+            // feedback.json — per the User Feedback API, only group (required)
             // and description (optional) live in the JSON; the rest are
             // commit-request fields below.
             JSONObject json = new JSONObject();
-            json.put("title", title != null ? title : "");
+            json.put("group", group != null ? group : "");
             if (description != null && !description.isEmpty()) {
                 json.put("description", description);
             }
