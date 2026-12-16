@@ -93,7 +93,7 @@ mavenPublishing {
     // resolves to Project.configure instead.
     delegate.configure(new com.vanniktech.maven.publish.AndroidSingleVariantLibrary('release', true, true))
 
-    coordinates("com.bugsplat", "bugsplat-android", "1.5.1")
+    coordinates("com.bugsplat", "bugsplat-android", "1.6.0")
 
     pom {
         name = "BugSplat Android"
