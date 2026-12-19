@@ -118,7 +118,8 @@ class ExceptionReporter {
                     .crashType(CRASH_TYPE)
                     .crashTypeId(CRASH_TYPE_ID)
                     .description(throwable.toString())
-                    .attributes(mergeAttributes(attributes));
+                    .attributes(mergeAttributes(attributes))
+                    .environment(ReportEnvironment.current());
 
             if (uploader.upload(zipped, options)) {
                 Log.i(TAG, "Exception reported: " + throwable);

@@ -34,6 +34,8 @@ final class CrashSession {
     final String database;
     final String application;
     final String version;
+    /** Null in a session saved by an SDK version that did not record it. */
+    String environment;
     private final Map<String, String> attributes = new LinkedHashMap<>();
     private final Set<String> attachments = new LinkedHashSet<>();
     private final File file;
@@ -50,6 +52,7 @@ final class CrashSession {
                               Map<String, String> attributes, String[] attachments) {
         CrashSession session = new CrashSession(fileFor(directory(context), Process.myPid()),
                 database, application, version);
+        session.environment = ReportEnvironment.current();
 
         if (attributes != null) {
             for (Map.Entry<String, String> entry : attributes.entrySet()) {
@@ -96,6 +99,7 @@ final class CrashSession {
             JSONObject json = new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
             CrashSession session = new CrashSession(file, json.getString("database"),
                     json.getString("application"), json.getString("version"));
+            session.environment = json.optString("environment", null);
 
             JSONObject attributes = json.getJSONObject("attributes");
             Iterator<String> keys = attributes.keys();
@@ -153,6 +157,7 @@ final class CrashSession {
             json.put("database", database);
             json.put("application", application);
             json.put("version", version);
+            json.put("environment", environment);
             json.put("attributes", new JSONObject(attributes));
             json.put("attachments", new JSONArray(attachments));
 

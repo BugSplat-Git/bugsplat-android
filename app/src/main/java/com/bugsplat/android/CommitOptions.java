@@ -29,6 +29,7 @@ class CommitOptions {
     String crashTime;
     Map<String, String> attributes;
     String crashHash;
+    String environment;
 
     CommitOptions() {}
 
@@ -45,6 +46,7 @@ class CommitOptions {
     CommitOptions crashTime(String v) { this.crashTime = v; return this; }
     CommitOptions attributes(Map<String, String> v) { this.attributes = v; return this; }
     CommitOptions crashHash(String v) { this.crashHash = v; return this; }
+    CommitOptions environment(String v) { this.environment = v; return this; }
 
     /**
      * Return the attributes as a JSON string (the format the commit endpoint

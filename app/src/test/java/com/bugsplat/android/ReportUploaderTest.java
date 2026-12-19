@@ -279,6 +279,33 @@ public class ReportUploaderTest {
         assertTrue("attributes should be JSON-encoded", body.contains("\"env\":\"prod\""));
     }
 
+    private String commitBody(CommitOptions options) throws Exception {
+        enqueueFlowWithCommitBody("{}");
+        ReportUploader uploader = new TestableReportUploader("testdb", "testapp", "1.0.0", server);
+        assertTrue(uploader.upload(sampleZip(), options));
+        server.takeRequest();
+        server.takeRequest();
+        return server.takeRequest().getBody().readUtf8();
+    }
+
+    @Test
+    public void upload_sendsEnvironmentBesideAnAttributeOfTheSameName() throws Exception {
+        String body = commitBody(new CommitOptions()
+                .environment("Android 14 (UQ1A.240205.002) arm64-v8a")
+                .attributes(java.util.Collections.singletonMap("environment", "production")));
+
+        assertTrue(body.contains(
+                "name=\"environment\"\r\n\r\nAndroid 14 (UQ1A.240205.002) arm64-v8a\r\n"));
+        assertTrue(body.contains("{\"environment\":\"production\"}"));
+    }
+
+    @Test
+    public void upload_omitsAnUnknownEnvironment() throws Exception {
+        String body = commitBody(new CommitOptions().environment(null));
+
+        assertFalse(body.contains("name=\"environment\""));
+    }
+
     @Test
     public void upload_rejectsEmptyPayload() throws Exception {
         ReportUploader uploader = new TestableReportUploader("testdb", "testapp", "1.0.0", server);

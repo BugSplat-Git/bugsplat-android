@@ -148,6 +148,33 @@ public class TombstoneReporterTest {
     }
 
     @Test
+    public void load_returnsTheEnvironmentOfTheCrashedProcess() {
+        File dir = tmp.getRoot();
+        CrashSession crashed = new CrashSession(CrashSession.fileFor(dir, 1234), "fred", "app", "1.0");
+        crashed.environment = "Android 14 (UQ1A.240205.002) arm64-v8a";
+        crashed.setAttribute("environment", "production");
+
+        CrashSession loaded = CrashSession.load(dir, 1234, System.currentTimeMillis() + 1000);
+
+        assertNotNull(loaded);
+        assertEquals("Android 14 (UQ1A.240205.002) arm64-v8a", loaded.environment);
+        assertEquals("production", loaded.attributes().get("environment"));
+    }
+
+    @Test
+    public void load_returnsNoEnvironmentForASessionFromAnOlderSdk() throws IOException {
+        File dir = tmp.getRoot();
+        Files.write(CrashSession.fileFor(dir, 1234).toPath(),
+                ("{\"database\":\"fred\",\"application\":\"app\",\"version\":\"1.0\","
+                        + "\"attributes\":{},\"attachments\":[]}").getBytes(StandardCharsets.UTF_8));
+
+        CrashSession loaded = CrashSession.load(dir, 1234, System.currentTimeMillis() + 1000);
+
+        assertNotNull(loaded);
+        assertNull(loaded.environment);
+    }
+
+    @Test
     public void load_reflectsRemovals() {
         File dir = tmp.getRoot();
         CrashSession session = new CrashSession(CrashSession.fileFor(dir, 1), "fred", "app", "1.0");

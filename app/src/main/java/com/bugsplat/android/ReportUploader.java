@@ -212,6 +212,7 @@ class ReportUploader {
                 writeOptionalField(baos, boundary, "crashTime", options.crashTime);
                 writeOptionalField(baos, boundary, "attributes", options.attributesJson());
                 writeOptionalField(baos, boundary, "crashHash", options.crashHash);
+                writeOptionalField(baos, boundary, "environment", options.environment);
             }
             baos.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
