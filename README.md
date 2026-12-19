@@ -161,14 +161,14 @@ See [`example/build.gradle`](example/build.gradle) for the complete working setu
 
 You can also add custom attributes and/or file attachments to your crash reports.
 
-Reports also include the Android version, build and ABI they were captured on, such as `Android 15 (AP31.240617.009) arm64-v8a`. This is BugSplat's `environment` field, and it's separate from any attribute you name `environment`. Native crashes on Android 8–11 carry it as an attribute named `BugSplatEnvironment`.
+Reports also include the Android version, build and ABI they were captured on, such as `Android 15 (AP31.240617.009) arm64-v8a`. This is BugSplat's `environment` field. Avoid naming one of your own attributes `environment`: on Android 8–11, native crashes would report your value in that field instead.
 
 **Kotlin**
 ```kotlin
 val attributes = mapOf(
     "key1" to "value1",
     "key2" to "value2",
-    "environment" to "development"
+    "build_type" to "development"
 )
 
 val attachmentPath = applicationContext.getFileStreamPath("log.txt").absolutePath
@@ -194,7 +194,7 @@ BugSplat.removeAttachment(attachmentPath)
 ```java
 Map<String, String> attributes = new HashMap<>();
 attributes.put("key1", "value1");
-attributes.put("environment", "development");
+attributes.put("build_type", "development");
 
 String attachmentPath = getApplicationContext().getFileStreamPath("log.txt").getAbsolutePath();
 String[] attachments = new String[]{attachmentPath};
@@ -569,7 +569,7 @@ Attach arbitrary key/value metadata to feedback reports:
 
 ```java
 Map<String, String> attributes = new HashMap<>();
-attributes.put("environment", "production");
+attributes.put("build_type", "production");
 attributes.put("user_tier", "premium");
 
 BugSplat.postFeedback(
