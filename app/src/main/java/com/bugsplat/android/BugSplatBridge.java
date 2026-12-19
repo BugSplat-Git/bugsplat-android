@@ -50,6 +50,12 @@ public class BugSplatBridge {
             Log.d("BugSplat", "init result: " +
                     jniInitBugSplat(applicationInfo.dataDir, applicationInfo.nativeLibraryDir, database,
                             application, version, attributes, attachments));
+            // Crashpad sends every annotation in one namespace, where a plain "environment"
+            // would replace an attribute the app set with that name.
+            String environment = ReportEnvironment.current();
+            if (environment != null) {
+                jniSetAttribute("BugSplatEnvironment", environment);
+            }
         }
 
         // The annotation list does not exist until jniInitBugSplat runs, so a

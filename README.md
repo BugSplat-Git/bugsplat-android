@@ -161,6 +161,8 @@ See [`example/build.gradle`](example/build.gradle) for the complete working setu
 
 You can also add custom attributes and/or file attachments to your crash reports.
 
+Reports also include the Android version, build and ABI they were captured on, such as `Android 15 (AP31.240617.009) arm64-v8a`. This is BugSplat's `environment` field, and it's separate from any attribute you name `environment`. Native crashes on Android 8–11 carry it as an attribute named `BugSplatEnvironment`.
+
 **Kotlin**
 ```kotlin
 val attributes = mapOf(

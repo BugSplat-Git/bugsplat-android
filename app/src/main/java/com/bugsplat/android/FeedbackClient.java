@@ -82,7 +82,8 @@ class FeedbackClient {
                     .email(email)
                     .description(description)
                     .appKey(appKey)
-                    .attributes(attributes);
+                    .attributes(attributes)
+                    .environment(ReportEnvironment.current());
 
             UploadResult result = uploader.uploadWithResult(zipped, options);
             if (result.success) {

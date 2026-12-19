@@ -148,7 +148,8 @@ class AnrReporter {
                         .user(BugSplat.getUser())
                         .email(BugSplat.getEmail())
                         .notes(BugSplat.getNotes())
-                        .appKey(BugSplat.getKey());
+                        .appKey(BugSplat.getKey())
+                        .environment(ReportEnvironment.fromAnrTrace(threadDump));
                 uploaded = uploader.upload(zipped, options);
             } catch (IOException e) {
                 Log.e(TAG, "Failed to upload ANR report", e);

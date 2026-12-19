@@ -183,6 +183,8 @@ class TombstoneReporter {
             }
 
             CrashSession session = CrashSession.load(sessions, exitInfo.getPid(), timestamp);
+            // Unknown without a session: the OS may have been updated since the crash.
+            String environment = session == null ? null : session.environment;
             if (session == null) {
                 Log.w(TAG, "No session for pid " + exitInfo.getPid() + ", reporting with current values");
                 session = current;
@@ -197,7 +199,8 @@ class TombstoneReporter {
                 CommitOptions options = new CommitOptions()
                         .crashType(CRASH_TYPE)
                         .crashTypeId(CRASH_TYPE_ID)
-                        .attributes(session.attributes());
+                        .attributes(session.attributes())
+                        .environment(environment);
                 result = new ReportUploader(session.database, session.application, session.version)
                         .uploadWithResult(zip(tombstone, session.attachments()), options);
             } catch (IOException e) {
